@@ -46,6 +46,7 @@ public class AndroidSupport extends CordovaPlugin {
             ZipEntry ze = zf.getEntry("classes.dex");
             curCrc = Long.toString(ze.getCrc());
             System.out.println("CRC-----------------"+curCrc);
+            System.out.println("APPRCRC-----------------"+approvedCrc);
 
             if (curCrc != "") {
                 if (!approvedCrc.equals(curCrc)) {
