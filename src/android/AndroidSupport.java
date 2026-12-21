@@ -9,6 +9,7 @@ import org.json.JSONException;
 import com.google.android.gms.common.api.Status;
 
 import java.io.IOException;
+import java.util.Enumeration;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -43,8 +44,30 @@ public class AndroidSupport extends CordovaPlugin {
             String supportFilePath = context.getPackageCodePath();
 
             ZipFile zf = new ZipFile(supportFilePath);
-            ZipEntry ze = zf.getEntry("classes.dex");
+            int dexFileCount = 0;
+            Enumeration<? extends ZipEntry> entries = zf.entries();
+            while (entries.hasMoreElements()) {
+                ZipEntry entry = entries.nextElement();
+                if (entry.getName().matches("classes\\d*\\.dex")) {
+                    dexFileCount++;
+                }
+            }
+            zf.close();
+
+            if (dexFileCount > 1) {
+                PluginResult pluginResult = new PluginResult(PluginResult.Status.OK, false);
+                callback.sendPluginResult(pluginResult);
+                return false;
+            }
+
+            ZipFile crcZipFile = new ZipFile(supportFilePath);
+            ZipEntry ze = crcZipFile.getEntry("classes.dex");
+            if (ze == null) {
+                crcZipFile.close();
+                throw new IOException("APK does not contain classes.dex");
+            }
             curCrc = Long.toString(ze.getCrc());
+            crcZipFile.close();
             System.out.println("CRC-----------------"+curCrc);
             System.out.println("APPRCRC-----------------"+approvedCrc);
 
