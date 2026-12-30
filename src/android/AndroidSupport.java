@@ -142,7 +142,7 @@ public class AndroidSupport extends CordovaPlugin {
                 );
             }
 
-            // Validate every DEX CRC
+            // Validate every DEX CRCs
             for (Map.Entry<String, String> entry
                     : approvedCrcs.entrySet()) {
 
